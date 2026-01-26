@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using System;
 using System.IO;
 using System.Text;
@@ -24,7 +24,10 @@ internal class JsonSave : IDisposable
         DirectoryPath = directoryPath;
         FileName = fileName;
         
-        string mutexName = $"Global\\JsonSave_{fileName.Replace(Path.DirectorySeparatorChar, '_')}";
+        // FIX: Removed "Global\\" prefix which causes crashes on Linux/Proton
+        string mutexName = $"LocalMultiplayer_JsonSave_{fileName.Replace(Path.DirectorySeparatorChar, '_')}";
+        
+        // Ensure the mutex name is valid on all platforms
         _mutex = new Mutex(false, mutexName);
 
         RefreshData();
@@ -86,11 +89,7 @@ internal class JsonSave : IDisposable
 
             RefreshData();
 
-            if (_data == null)
-            {
-                _data = [];
-            }
-
+            _data ??= [];
             _data[key] = JToken.FromObject(value);
 
             return WriteFile(_data);
